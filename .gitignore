@@ -1,0 +1,10 @@
+# Local build artifacts
+/dist/
+
+# macOS Finder metadata
+.DS_Store
+
+# Local deployment settings
+.env
+.env.*
+!.env.example

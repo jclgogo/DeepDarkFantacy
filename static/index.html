@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新日暮里放映厅 · DEEP DARK FANTACY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24242b,transparent 70%),#101013;color:#fff4db;font-family:system-ui,sans-serif;text-align:center;min-height:100vh;background-repeat:no-repeat}
+main{width:min(92%,760px);margin:auto;padding:4vh 0}h1{font:italic 1000 clamp(24px,8.5vw,56px)/1.1 Impact,Arial,sans-serif;letter-spacing:-.035em;margin:0;text-shadow:2px 2px #da4430}
+h2{display:flex;align-items:center;gap:18px;font-size:clamp(14px,3vw,20px);letter-spacing:.38em;margin:12px 0 24px}h2:before,h2:after{content:'';flex:1;height:3px;background:linear-gradient(90deg,#ff563d 50%,#ffb441 50% 75%,#69cfc2 75%)}
+button{cursor:pointer;background:none;color:inherit;border:none;font:inherit}button:hover,button:focus-visible{color:#ffc24b}button:focus-visible{outline:2px solid}
+section{background:black;position:relative;aspect-ratio:4/3;max-height:59vh;margin:auto;box-shadow:0 0 0 1px #555,0 14px 34px #0006;overflow:hidden;border-radius:8px}
+#screen,video,img{width:100%;height:100%;padding:0;object-fit:contain;position:absolute;inset:0}
+#screen:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 65%,#000b),repeating-linear-gradient(#0001 0 1px,transparent 1px 4px)}
+#name,#hint,#rec{position:absolute;z-index:1;text-shadow:1px 1px 4px black}#name{left:5%;bottom:6%;font-weight:900;font-size:clamp(20px,4vw,32px)}small{display:block;text-align:left;font:13px monospace;letter-spacing:.08em}
+#hint{bottom:7%;right:5%;font-size:14px}#rec{left:5%;top:6%;font: bold 15px monospace}#rec:before{content:'● ';color:#ff563d}
+nav,footer{display:flex;align-items:center;justify-content:space-between}nav{padding:12px 0}nav button{min-height:44px;padding:0 10px}footer{border-top:1px solid #444;padding:12px 0;font:13px monospace;color:#b4ada2}#exit{position:absolute;top:10px;right:10px;background:#16161ad9;padding:10px;border-radius:6px;z-index:3}#media{position:absolute;bottom:0;left:0;width:100%;z-index:2}#media.audio{height:54px}#screen:disabled #hint,#screen:disabled #name{display:none}
+</style>
+<main>
+<h1>DEEP DARK FANTACY</h1><h2>新日暮里放映厅</h2>
+<section>
+<button id="screen"><img alt=""><span id="rec">SP ▸ VHS</span><span id="name"></span><span id="hint">▶ 点击有声播放</span></button>
+<video hidden playsinline controls id="media"></video><button hidden id="exit">✕ 退出</button>
+</section>
+<nav><button id="prev">◀ 上一张</button><button id="pause">Ⅱ 暂停轮播</button><button id="next">下一张 ▶</button></nav>
+<footer><span id="status" aria-live="polite"></span><button id="logout" hidden>离场 ↗</button><span id="counter"></span></footer>
+</main>
+<script src="library.js"></script><script src="player.js"></script>
+</html>

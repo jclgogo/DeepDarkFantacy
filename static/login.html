@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更衣室入口 · 新日暮里放映厅</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;color:#fff3d8;background:radial-gradient(ellipse at top,#292930,#101013 74%);font:16px system-ui,sans-serif}
+main{width:min(90%,420px);padding:32px 0;text-align:center}
+h1{font:italic 1000 clamp(25px,7.6vw,40px)/1 Impact,Arial,sans-serif;letter-spacing:-.04em;text-shadow:2px 2px #da4430;margin:0}
+h2{font-size:17px;letter-spacing:.35em;margin:14px 0 28px}
+form{background:linear-gradient(115deg,#36373e,#212126 66%);border:1px solid #56565e;border-top:5px solid;border-image:linear-gradient(to right,#ff563d 50%,#ffb441 50% 75%,#69cfc2 75%) 1;padding:22px 8% 12px;box-shadow:0 18px 50px #0007}
+header,footer{display:flex;justify-content:space-between;font: bold 13px monospace;letter-spacing:.1em}
+header span:before{content:'● ';color:#ff563d}.open span:before{color:#69cfc2}
+i{display:block;width:42%;height:30px;margin:30px auto;background:repeating-linear-gradient(#101013 0 4px,#55565c 4px 5px,transparent 5px 10px)}
+label{display:block;font:bold 26px Georgia,serif;margin:20px}
+input,button{display:block;font:inherit;width:100%;padding:13px;border-radius:4px;border:1px solid #595a62;color:inherit;background:#111116}
+button{background:#ffbc50;font-weight:bold;color:#231b10;border:none;cursor:pointer;margin-top:14px}
+button:hover{background:#ffce81}button:disabled{opacity:.7}
+p{min-height:2.8em;font-size:14px;color:#ffbc9a}.open p{color:#69cfc2}footer{margin-top:22px;color:#aba9a3}
+</style>
+</head>
+<body>
+<main>
+<h1>DEEP DARK FANTACY</h1><h2>新日暮里放映厅</h2>
+<form action="/van/api/login" method="post">
+<header><span>REC</span>LOCKER 01</header><i></i>
+<label for="pass">Are you lost?</label>
+<input id="pass" aria-label="放映厅口令" placeholder="请输入秘密口令" type="password" autocomplete="current-password" required maxlength="256">
+<button>进入更衣室 ▶</button>
+<p role="status"></p>
+</form>
+<footer>MEMBERS ONLY <span>VHS · 1999</span></footer>
+</main>
+<script>
+const form=document.querySelector('form'), pass=document.querySelector('#pass')
+const message=form.querySelector('p'), submit=form.querySelector('button')
+form.onsubmit=async e=>{
+  e.preventDefault()
+  if(submit.disabled)return
+  submit.disabled=true
+  message.textContent='正在验证…'
+  try{
+    const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass.value})})
+    if(response.status===204){
+      pass.value=''
+      form.classList.add('open')
+      message.textContent='Welcome to the club, buddy!'
+      setTimeout(()=>location.replace('/van/'),matchMedia('(prefers-reduced-motion: reduce)').matches?0:550)
+      return
+    }
+    message.textContent=({401:'兄弟，你走错门了。再试一次？',403:'访问地址不匹配，请检查站点域名。',429:'试得太快了，请稍后再试。'})[response.status]||'认证服务暂时不可用。'
+  }catch{message.textContent='网络连接失败，请重试。'}
+  pass.value=''
+  submit.disabled=false
+  pass.focus()
+}
+</script>
+</body></html>
