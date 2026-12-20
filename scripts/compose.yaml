@@ -17,4 +17,4 @@ services:
     environment:
       LISTEN_ADDR: ":8080"
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:18080}
-      VAN_PASSWORD: ${VAN_PASSWORD:-}
+      VAN_PASSWORD: ${VAN_PASSWORD:?请通过环境变量或 .env 设置 VAN_PASSWORD}

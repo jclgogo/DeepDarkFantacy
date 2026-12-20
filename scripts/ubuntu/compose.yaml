@@ -8,7 +8,7 @@ services:
     environment:
       LISTEN_ADDR: ":8080"
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?请在 .env 中配置 HTTPS 来源}
-      VAN_PASSWORD: ${VAN_PASSWORD:?请在 .env 中配置共享口令}
+      VAN_PASSWORD: ${VAN_PASSWORD:?请通过环境变量或 .env 设置 VAN_PASSWORD}
   nginx:
     image: ddf-nginx:linux-amd64
     platform: linux/amd64

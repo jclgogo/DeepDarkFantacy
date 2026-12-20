@@ -10,7 +10,12 @@ import (
 
 func TestSession(t *testing.T) {
 	const origin = "https://example.com"
-	a := newAuth(origin, "test-pass")
+	t.Setenv("PUBLIC_ORIGIN", origin)
+	t.Setenv("VAN_PASSWORD", "test-pass")
+	a, err := newAuth()
+	if err != nil {
+		t.Fatal(err)
+	}
 	h := a.routes()
 	call := func(path, source, body string, c *http.Cookie, want int) *httptest.ResponseRecorder {
 		t.Helper()
@@ -52,4 +57,35 @@ func TestSession(t *testing.T) {
 		a.sessions[k] = time.Now().Add(-time.Second)
 	}
 	call("verify", "", "", c, 401)
+}
+
+func TestPasswordFromEnvironment(t *testing.T) {
+	t.Setenv("PUBLIC_ORIGIN", "")
+	for _, value := range []string{"", "  "} {
+		t.Setenv("VAN_PASSWORD", value)
+		if _, err := newAuth(); err == nil {
+			t.Fatal("accepted blank password")
+		}
+	}
+	for _, password := range []string{"first", "second"} {
+		t.Setenv("VAN_PASSWORD", password)
+		a, err := newAuth()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, guess := range []string{"first", "second"} {
+			r := httptest.NewRequest("POST", "/auth/login", strings.NewReader(`{"password":"`+guess+`"}`))
+			r.Header.Set("Origin", localOrigin)
+			r.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			a.routes().ServeHTTP(w, r)
+			want := http.StatusUnauthorized
+			if guess == password {
+				want = http.StatusNoContent
+			}
+			if w.Code != want {
+				t.Fatalf("got %d, want %d", w.Code, want)
+			}
+		}
+	}
 }

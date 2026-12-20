@@ -15,7 +15,19 @@ cd ddf-linux-amd64
 ./deploy.sh https://example.com
 ```
 
-域名换成你的实际 HTTPS 来源。首次运行在解压目录生成 .env 和独立随机口令。把 host-nginx.conf 的 location 合入宿主机 443 server 后检查并重载。详见[包内说明](scripts/ubuntu/README.md)。下文的 scripts/.env 和 site.sh 适用于源代码目录，离线包独立使用解压目录的 .env 和 deploy.sh。
+域名换成你的实际 HTTPS 来源。未传入 VAN_PASSWORD 时，首次运行会在解压目录的 .env 中生成随机口令。也可用 `VAN_PASSWORD='自选口令' ./deploy.sh https://example.com`，传入的口令不会写入文件。把 host-nginx.conf 的 location 合入宿主机 443 server 后检查并重载。详见[包内说明](scripts/ubuntu/README.md)。下文的 scripts/.env 和 site.sh 适用于源代码目录，离线包独立使用解压目录的 .env 和 deploy.sh。
+
+## 启动时设置口令
+
+Go 每次启动读取 `VAN_PASSWORD`，没有内置口令。未设置或全为空白时拒绝启动。选一种方式配置即可。
+
+- 临时传入：`VAN_PASSWORD='自选口令' ./scripts/site.sh up`。命令可能进入 shell 历史，日常建议用下面的方式。
+- 当前终端：在 Bash 中运行 `read -rsp '口令: ' VAN_PASSWORD && export VAN_PASSWORD`，再运行启动脚本。
+- 持久配置：创建权限 600 的 `scripts/.env`，写入一行 `VAN_PASSWORD='自选口令'`。该文件已被 Git 忽略。
+
+已导出的环境变量优先于 .env。使用 `unset VAN_PASSWORD` 可恢复文件配置。若只在命令前临时设置且没有 .env，后续 Compose 命令也需提供变量。Docker 管理员可以查看容器环境，请勿分享完整的 docker inspect 或 docker compose config 输出。
+
+修改口令后，在 scripts 目录运行 `docker compose up -d --no-build --force-recreate auth`。已有会话立即失效。仅 restart 不会更新容器环境。首次从旧版升级时先运行一次构建启动命令。
 
 ## 本地启动
 
@@ -29,7 +41,7 @@ cd ddf-linux-amd64
 ./scripts/site.sh up
 ```
 
-打开 [http://localhost:18080/van/](http://localhost:18080/van/)，试用口令为 `van1999`。请使用 localhost，换成 127.0.0.1 会因浏览器来源不同而被拒绝。直接打开 [静态首页](static/index.html) 也能预览，但不会经过认证。
+打开 [http://localhost:18080/van/](http://localhost:18080/van/)，输入配置的口令。请使用 localhost，换成 127.0.0.1 会因浏览器来源不同而被拒绝。直接打开 [静态首页](static/index.html) 也能预览，但不会经过认证。
 
 ```sh
 ./scripts/site.sh ps      # 查看两个容器
@@ -58,7 +70,7 @@ cd ddf-linux-amd64
 ## 接入公网前
 
 1. 先复核素材与发布权限。当前为本地预览素材。仅把 static 挂载给内部 NGINX，不能把它同时放进外部欢迎页目录。
-2. 默认口令在 go/main.go 的 password 常量中。硬编码会使源码和镜像持有者有机会读取口令。建议创建权限为 600 的 scripts/.env，设置 PUBLIC_ORIGIN 和 VAN_PASSWORD。后者覆盖常量，不要提交 .env 或分享完整的 docker compose config 输出。HTTPS 模式拒绝默认口令。
+2. 使用独立的随机长口令，不要提交 .env。
 3. PUBLIC_ORIGIN 填浏览器看到的 HTTPS 来源，不含 /van/ 或尾部斜杠。示例中替换域名和口令后再启动。
 
 ```dotenv

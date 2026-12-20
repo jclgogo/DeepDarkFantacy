@@ -6,19 +6,19 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"mime"
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"sync"
 	"time"
 )
 
 const (
-	// 本地试用口令。部署时可用 VAN_PASSWORD 覆盖。
-	password    = "van1999"
 	localOrigin = "http://localhost:18080"
 	cookieName  = "van_session"
 	lifetime    = 24 * time.Hour
@@ -32,15 +32,21 @@ type auth struct {
 	sessions map[[32]byte]time.Time
 }
 
-func newAuth(origin, pass string) *auth {
+func newAuth() (*auth, error) {
+	origin := os.Getenv("PUBLIC_ORIGIN")
+	if origin == "" {
+		origin = localOrigin
+	}
+	pass := os.Getenv("VAN_PASSWORD")
+	if strings.TrimSpace(pass) == "" {
+		return nil, errors.New("必须设置非空的 VAN_PASSWORD")
+	}
+
 	u, err := url.Parse(origin)
 	if err != nil || u.Hostname() == "" || u.User != nil || origin != u.Scheme+"://"+u.Host || (u.Scheme != "https" && origin != localOrigin) {
-		log.Fatal("PUBLIC_ORIGIN 必须是完整的 HTTPS 来源（不带路径），本地使用 " + localOrigin)
+		return nil, errors.New("PUBLIC_ORIGIN 必须是完整的 HTTPS 来源（不带路径），本地使用 " + localOrigin)
 	}
-	if pass == "" || (u.Scheme == "https" && pass == "van1999") {
-		log.Fatal("请先修改默认口令或设置 VAN_PASSWORD")
-	}
-	return &auth{origin: origin, secure: u.Scheme == "https", secret: sha256.Sum256([]byte(pass)), sessions: make(map[[32]byte]time.Time)}
+	return &auth{origin: origin, secure: u.Scheme == "https", secret: sha256.Sum256([]byte(pass)), sessions: make(map[[32]byte]time.Time)}, nil
 }
 
 func (a *auth) routes() http.Handler {
@@ -124,18 +130,14 @@ func (a *auth) logout(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(204)
 }
 func main() {
-	origin := os.Getenv("PUBLIC_ORIGIN")
-	if origin == "" {
-		origin = localOrigin
-	}
-	pass := os.Getenv("VAN_PASSWORD")
-	if pass == "" {
-		pass = password
+	a, err := newAuth()
+	if err != nil {
+		log.Fatal(err)
 	}
 	addr := os.Getenv("LISTEN_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	s := http.Server{Addr: addr, Handler: newAuth(origin, pass).routes(), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
+	s := http.Server{Addr: addr, Handler: a.routes(), ReadTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
 	log.Fatal(s.ListenAndServe())
 }
