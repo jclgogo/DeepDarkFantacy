@@ -1,56 +1,78 @@
 const $ = id => document.getElementById(id)
-const panel = $('screen'), media = $('media'), photo = panel.querySelector('img')
+const panel = $('screen'), media = $('media')
 const pick = items => items[Math.floor(Math.random()*items.length)]
 const cards = library.flatMap(person=>person.photos.map(src=>({person,src})))
-let bag=[], historyStack=[], position=-1, timer, paused=false, generation=0
+const historyStack=[]
+let current=null, pending=null, timer, paused=false, generation=0
+
 function schedule(){
   clearTimeout(timer)
-  if(!paused && media.hidden) timer=setTimeout(()=>move(1),8000)
+  if(!paused && media.hidden && !pending) timer=setTimeout(()=>move(1),8000)
 }
+
 function stop(){
   generation++
+  pending=null
   media.pause()
   media.hidden=$('exit').hidden=true
   media.removeAttribute('src')
   media.load()
-  panel.disabled=false
+  panel.disabled=!current
   $('status').textContent='PHOTO  /  08 SEC'
   schedule()
 }
-function move(direction){
-  stop()
-  if(position+direction<0) return
-  const last=historyStack[position]
-  position+=direction
-  if(!historyStack[position]){
-    if(!bag.length) bag=cards.slice()
-    const options=bag.filter(c=>c.person!==last?.person)
-    // Keep enough other portraits to separate repeated appearances.
-    const valid=options.filter(c=>library.every(person=>
-      bag.filter(x=>x.person===person && x!==c).length<=Math.ceil((bag.length-1)/2)))
-    const card=pick(valid.length?valid:options.length?options:bag)
-    bag.splice(bag.indexOf(card),1)
-    historyStack.push(card)
-    if(historyStack.length>100){historyStack.shift();position--}
+
+async function move(direction){
+  if(!media.hidden) stop()
+  clearTimeout(timer)
+  const previous=direction<0 && historyStack.length>0
+  // 每次向前独立抽图。历史只用于回退，不限制下一次抽取。
+  const card=previous ? historyStack.at(-1) : pick(cards.filter(c=>c!==current))
+  const image=new Image()
+  pending=image
+  $('status').textContent='照片加载中…'
+  image.src=card.src
+  try{
+    await image.decode()
+  }catch{
+    if(pending!==image) return
+    pending=null
+    $('status').textContent='照片加载失败，请切换重试'
+    checkSession()
+    schedule()
+    return
   }
-  $('prev').disabled=!position
-  const {person,src}=historyStack[position]
-  photo.src=src
-  photo.alt=person.name
+  // 新请求或点击旧照片播放后，迟到的图片不能再覆盖屏幕。
+  if(pending!==image) return
+  pending=null
+  if(previous) historyStack.pop()
+  else if(current){
+    historyStack.push(current)
+    if(historyStack.length>100) historyStack.shift()
+  }
+
+  const {person}=card
+  image.alt=person.name
+  panel.querySelector('img').replaceWith(image)
+  current=card
+  panel.disabled=false
   $('name').textContent=person.alias
   const label=document.createElement('small')
   label.textContent=person.name.toUpperCase()
   $('name').append(label)
-  $('counter').textContent=String(cards.indexOf(historyStack[position])+1).padStart(2,'0')+' / '+cards.length
+  $('counter').textContent=String(cards.indexOf(card)+1).padStart(2,'0')+' / '+cards.length
+  $('status').textContent='PHOTO  /  08 SEC'
+  schedule()
 }
+
 panel.onclick=()=>{
-  const {person}=historyStack[position]
-  const [title,src]=pick(person.clips)
+  if(!current || !media.hidden) return
+  pending=null
+  const [title,src]=pick(current.person.clips)
   clearTimeout(timer)
   const id=++generation
   panel.disabled=true
   $('status').textContent='▶ '+title
-  media.className=src.endsWith('.mp3')?'audio':''
   media.hidden=$('exit').hidden=false
   media.src=src
   media.muted=false
@@ -92,13 +114,14 @@ if(location.protocol!=='file:'){
     logout.disabled=false
     $('status').textContent='退出失败，请重试'
   }
-  async function checkSession(){
-    try{
-      const res=await fetch('/van/library.js',{method:'HEAD',cache:'no-store'})
-      if(res.status===401)location.replace('/van/login')
-    }catch{}
-  }
-  photo.addEventListener('error',checkSession)
   media.addEventListener('error',checkSession)
   addEventListener('pageshow',e=>{if(e.persisted)checkSession()})
+}
+
+async function checkSession(){
+  if(location.protocol==='file:') return
+  try{
+    const res=await fetch('/van/library.js',{method:'HEAD',cache:'no-store'})
+    if(res.status===401)location.replace('/van/login')
+  }catch{}
 }

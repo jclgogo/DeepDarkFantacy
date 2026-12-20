@@ -13,12 +13,12 @@ section{background:black;position:relative;aspect-ratio:4/3;max-height:59vh;marg
 #screen:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 65%,#000b),repeating-linear-gradient(#0001 0 1px,transparent 1px 4px)}
 #name,#hint,#rec{position:absolute;z-index:1;text-shadow:1px 1px 4px black}#name{left:5%;bottom:6%;font-weight:900;font-size:clamp(20px,4vw,32px)}small{display:block;text-align:left;font:13px monospace;letter-spacing:.08em}
 #hint{bottom:7%;right:5%;font-size:14px}#rec{left:5%;top:6%;font: bold 15px monospace}#rec:before{content:'● ';color:#ff563d}
-nav,footer{display:flex;align-items:center;justify-content:space-between}nav{padding:12px 0}nav button{min-height:44px;padding:0 10px}footer{border-top:1px solid #444;padding:12px 0;font:13px monospace;color:#b4ada2}#exit{position:absolute;top:10px;right:10px;background:#16161ad9;padding:10px;border-radius:6px;z-index:3}#media{position:absolute;bottom:0;left:0;width:100%;z-index:2}#media.audio{height:54px}#screen:disabled #hint,#screen:disabled #name{display:none}
+nav,footer{display:flex;align-items:center;justify-content:space-between}nav{padding:12px 0}nav button{min-height:44px;padding:0 10px}footer{border-top:1px solid #444;padding:12px 0;font:13px monospace;color:#b4ada2}#exit{position:absolute;top:10px;right:10px;background:#16161ad9;padding:10px;border-radius:6px;z-index:3}#media{position:absolute;bottom:0;left:0;width:100%;z-index:2}#screen:disabled #hint,#screen:disabled #name{display:none}
 </style>
 <main>
 <h1>DEEP DARK FANTACY</h1><h2>新日暮里放映厅</h2>
 <section>
-<button id="screen"><img alt=""><span id="rec">SP ▸ VHS</span><span id="name"></span><span id="hint">▶ 点击有声播放</span></button>
+<button id="screen" disabled><img alt=""><span id="rec">SP ▸ VHS</span><span id="name"></span><span id="hint">▶ 点击有声播放</span></button>
 <video hidden playsinline controls id="media"></video><button hidden id="exit">✕ 退出</button>
 </section>
 <nav><button id="prev">◀ 上一张</button><button id="pause">Ⅱ 暂停轮播</button><button id="next">下一张 ▶</button></nav>

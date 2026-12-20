@@ -32,10 +32,6 @@ const library = [
       [
         "健身房入场 · 配乐混剪",
         "resources/Billy Herrington/clips/gym.mp4"
-      ],
-      [
-        "My fellow brothers · 演讲采样",
-        "resources/Billy Herrington/clips/brothers.mp3"
       ]
     ]
   },
@@ -48,10 +44,6 @@ const library = [
       "resources/Danny Lee/photos/danny-entry.jpg"
     ],
     "clips": [
-      [
-        "健身房入场 · 配乐混剪",
-        "resources/Billy Herrington/clips/gym.mp4"
-      ],
       [
         "回身对决 · 配乐混剪",
         "resources/Danny Lee/clips/turn.mp4"
@@ -67,10 +59,6 @@ const library = [
       "resources/Mark Wolff/photos/wrong-door.jpg"
     ],
     "clips": [
-      [
-        "更衣室大战 · 开场配乐版",
-        "resources/Van Darkholme/clips/locker-start.mp4"
-      ],
       [
         "更衣室 · Hey buddy",
         "resources/Mark Wolff/clips/wrong-door.mp4"
